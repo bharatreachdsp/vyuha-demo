@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VYUHA - AI-Enabled Multi-Agent Module for UAS Functions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:#060A18;--bg-primary:#0A0F1F;--bg-secondary:#111827;
+  --bg-surface:#1A2035;--bg-card:#1E2642;
+  --accent:#D4622B;--accent-light:#E8793F;--accent-glow:rgba(212,98,43,0.12);
+  --teal:#00D9A6;--teal-glow:rgba(0,217,166,0.12);
+  --blue:#3B82F6;--blue-glow:rgba(59,130,246,0.12);
+  --red:#EF4444;--amber:#F59E0B;--green:#10B981;--purple:#8B5CF6;
+  --text-primary:#E8ECF4;--text-secondary:#8892A8;--text-muted:#4B5563;
+  --border:rgba(255,255,255,0.06);--border-light:rgba(255,255,255,0.1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow-x:hidden;line-height:1.6;}
+
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg-deep);}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(6,10,24,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-size:1.5rem;font-weight:800;color:var(--accent);letter-spacing:3px;}
+.nav-links{display:flex;gap:1.5rem;align-items:center;}
+.nav-links a{color:var(--text-secondary);text-decoration:none;font-size:.85rem;font-weight:500;transition:color .3s;}
+.nav-links a:hover{color:var(--accent-light);}
+.nav-badge{background:linear-gradient(135deg,var(--accent-glow),rgba(239,68,68,0.08));border:1px solid rgba(212,98,43,0.3);padding:.3rem .8rem;border-radius:4px;font-size:.7rem;font-weight:600;color:var(--accent-light);letter-spacing:1px;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5rem 2rem 3rem;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.4;}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.3;pointer-events:none;}
+.hero-orb-1{width:500px;height:500px;background:radial-gradient(circle,rgba(212,98,43,0.3),transparent);top:-100px;right:-100px;}
+.hero-orb-2{width:400px;height:400px;background:radial-gradient(circle,rgba(0,217,166,0.25),transparent);bottom:-50px;left:-50px;}
+.hero-orb-3{width:300px;height:300px;background:radial-gradient(circle,rgba(59,130,246,0.2),transparent);top:40%;left:50%;transform:translate(-50%,-50%);}
+.hero-content{position:relative;z-index:2;}
+.hero-title{font-size:5rem;font-weight:900;letter-spacing:8px;background:linear-gradient(135deg,var(--accent),var(--amber),var(--teal),var(--accent));background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s ease infinite;}
+@keyframes shimmer{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+.hero-hindi{font-size:2rem;color:var(--text-secondary);margin-top:.25rem;font-weight:300;letter-spacing:4px;}
+.hero-tagline{font-size:1.1rem;color:var(--text-secondary);max-width:700px;margin:1.5rem auto 0;line-height:1.7;}
+.hero-badge{display:inline-block;margin-top:1.5rem;background:linear-gradient(135deg,rgba(0,217,166,0.1),rgba(59,130,246,0.08));border:1px solid rgba(0,217,166,0.2);padding:.5rem 1.5rem;border-radius:6px;font-size:.8rem;font-weight:600;color:var(--teal);letter-spacing:1.5px;}
+
+/* Stats */
+.hero-stats{display:flex;gap:2rem;margin-top:3rem;flex-wrap:wrap;justify-content:center;}
+.hero-stat{text-align:center;padding:1rem 1.5rem;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:8px;min-width:160px;}
+.hero-stat-val{font-size:1.5rem;font-weight:800;color:var(--accent-light);}
+.hero-stat-lbl{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:.25rem;}
+
+/* Module cards in hero */
+.hero-modules{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3rem;max-width:900px;width:100%;}
+.hero-mod{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:left;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-decoration:none;color:inherit;}
+.hero-mod:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 30px rgba(212,98,43,0.15);}
+.hero-mod-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.75rem;font-size:.8rem;font-weight:700;}
+.hero-mod-icon.mis{background:rgba(212,98,43,0.1);color:var(--accent);}
+.hero-mod-icon.swm{background:rgba(0,217,166,0.1);color:var(--teal);}
+.hero-mod-icon.isr{background:rgba(239,68,68,0.1);color:var(--red);}
+.hero-mod-icon.msh{background:rgba(59,130,246,0.1);color:var(--blue);}
+.hero-mod h4{font-size:.85rem;font-weight:600;margin-bottom:.25rem;}
+.hero-mod p{font-size:.7rem;color:var(--text-muted);line-height:1.4;}
+
+/* Section common */
+.section{padding:5rem 2rem;max-width:1200px;margin:0 auto;}
+.section-tag{font-size:.7rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:.5rem;}
+.section-title{font-size:2rem;font-weight:800;margin-bottom:.5rem;}
+.section-desc{color:var(--text-secondary);font-size:.9rem;max-width:600px;margin-bottom:2.5rem;}
+.section-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border-light),transparent);margin:0 auto;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.5rem;border-radius:6px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .3s;position:relative;}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;}
+.btn-accent:hover{box-shadow:0 4px 20px rgba(212,98,43,0.4);transform:translateY(-1px);}
+.btn-red{background:linear-gradient(135deg,var(--red),#DC2626);color:#fff;}
+.btn-red:hover{box-shadow:0 4px 20px rgba(239,68,68,0.4);}
+.btn-teal{background:linear-gradient(135deg,var(--teal),#059669);color:#fff;}
+.btn-teal:hover{box-shadow:0 4px 20px rgba(0,217,166,0.3);}
+.btn-blue{background:linear-gradient(135deg,var(--blue),#2563EB);color:#fff;}
+.btn-blue:hover{box-shadow:0 4px 20px rgba(59,130,246,0.3);}
+.btn-outline{background:transparent;border:1px solid var(--border-light);color:var(--text-secondary);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent-light);}
+
+/* Helper arrow */
+.helper-wrap{position:relative;display:inline-block;}
+.helper-arrow{position:absolute;top:-38px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;animation:helperBounce 1.5s ease infinite;pointer-events:none;}
+.helper-arrow svg{width:20px;height:20px;}
+.helper-arrow span{font-size:.6rem;color:var(--amber);font-weight:600;white-space:nowrap;margin-bottom:2px;letter-spacing:.5px;}
+@keyframes helperBounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .7rem;border-radius:4px;font-size:.7rem;font-weight:700;letter-spacing:.5px;}
+.badge-green{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.25);}
+.badge-red{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.25);}
+.badge-amber{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.25);}
+.badge-blue{background:rgba(59,130,246,0.12);color:var(--blue);border:1px solid rgba(59,130,246,0.25);}
+.badge-teal{background:rgba(0,217,166,0.12);color:var(--teal);border:1px solid rgba(0,217,166,0.25);}
+
+/* ============ MODULE 1: MISSION PLANNING ============ */
+.mission-container{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.mission-header{padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.mission-body{display:grid;grid-template-columns:1fr 1.4fr;gap:0;}
+.mission-input-panel{padding:1.25rem;border-right:1px solid var(--border);}
+.mission-input-panel h4{font-size:.85rem;font-weight:700;margin-bottom:.75rem;color:var(--accent-light);}
+.mission-textarea{width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:.75rem;color:var(--text-primary);font-family:'Inter',sans-serif;font-size:.8rem;resize:none;height:90px;outline:none;line-height:1.5;}
+.mission-textarea:focus{border-color:var(--accent);}
+.mission-textarea::placeholder{color:var(--text-muted);}
+.mission-presets{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0;}
+.mission-preset{background:var(--bg-surface);border:1px solid var(--border);border-radius:4px;padding:.3rem .6rem;font-size:.65rem;color:var(--text-secondary);cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+.mission-preset:hover{border-color:var(--accent);color:var(--accent-light);}
+.mission-output{padding:1.25rem;}
+.mission-output h4{font-size:.85rem;font-weight:700;margin-bottom:.75rem;color:var(--teal);}
+
+/* Task cards */
+.task-list{display:flex;flex-direction:column;gap:.5rem;max-height:360px;overflow-y:auto;}
+.task-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:.6rem .75rem;display:flex;gap:.6rem;align-items:flex-start;animation:taskSlide .4s ease;opacity:0;animation-fill-mode:forwards;}
+@keyframes taskSlide{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.task-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;flex-shrink:0;margin-top:2px;}
+.task-icon.search{background:rgba(59,130,246,0.12);color:var(--blue);}
+.task-icon.recon{background:rgba(0,217,166,0.12);color:var(--teal);}
+.task-icon.relay{background:rgba(245,158,11,0.12);color:var(--amber);}
+.task-icon.reserve{background:rgba(139,92,246,0.12);color:var(--purple);}
+.task-icon.overwatch{background:rgba(212,98,43,0.12);color:var(--accent);}
+.task-icon.strike{background:rgba(239,68,68,0.12);color:var(--red);}
+.task-info{flex:1;}
+.task-info .task-name{font-size:.75rem;font-weight:700;}
+.task-info .task-assign{font-size:.6rem;color:var(--text-muted);margin-top:.1rem;}
+.task-info .task-detail{font-size:.65rem;color:var(--text-secondary);margin-top:.2rem;line-height:1.4;}
+
+/* SVG Map */
+.mission-map{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:1.5rem;}
+.mission-map-header{padding:.5rem 1rem;border-bottom:1px solid var(--border);font-size:.75rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.mission-map svg{width:100%;display:block;}
+
+/* ============ MODULE 2: SWARM COORDINATION ============ */
+.swarm-container{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.swarm-header{padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.swarm-body{display:grid;grid-template-columns:1fr 280px;gap:0;}
+.swarm-map{position:relative;aspect-ratio:16/9;background:var(--bg-surface);overflow:hidden;}
+.swarm-map svg{width:100%;height:100%;}
+.swarm-sidebar{border-left:1px solid var(--border);padding:1rem;overflow-y:auto;max-height:500px;}
+.swarm-sidebar-title{font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:.75rem;color:var(--teal);}
+
+/* CNP negotiation log */
+.cnp-log{display:flex;flex-direction:column;gap:.4rem;}
+.cnp-entry{padding:.4rem .5rem;background:var(--bg-surface);border-radius:6px;font-size:.65rem;border-left:3px solid var(--blue);animation:cnpFade .3s ease;}
+@keyframes cnpFade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.cnp-entry.offer{border-left-color:var(--amber);}
+.cnp-entry.bid{border-left-color:var(--blue);}
+.cnp-entry.assign{border-left-color:var(--green);}
+.cnp-entry .cnp-type{font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.cnp-entry .cnp-detail{color:var(--text-muted);margin-top:.1rem;}
+
+/* Coverage overlay */
+.coverage-cell{transition:opacity .5s ease;}
+
+/* Drone pulse */
+@keyframes dronePulse{0%{r:4;}50%{r:7;}100%{r:4;}}
+@keyframes droneTrail{to{stroke-dashoffset:-20;}}
+
+/* Stats bar */
+.swarm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;padding:1rem;border-top:1px solid var(--border);}
+.swarm-stat{text-align:center;padding:.5rem;background:var(--bg-surface);border-radius:6px;}
+.swarm-stat .val{font-size:1.2rem;font-weight:800;}
+.swarm-stat .lbl{font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:.15rem;}
+
+/* ============ MODULE 3: ISR-TO-STRIKE ============ */
+.isr-pipeline{display:flex;gap:0;align-items:stretch;margin-bottom:1.5rem;overflow-x:auto;}
+.isr-stage{flex:1;min-width:140px;background:var(--bg-card);border:1px solid var(--border);padding:1rem;position:relative;text-align:center;transition:all .5s;}
+.isr-stage:first-child{border-radius:12px 0 0 12px;}
+.isr-stage:last-child{border-radius:0 12px 12px 0;}
+.isr-stage.active{border-color:var(--accent);background:rgba(212,98,43,0.05);}
+.isr-stage.complete{border-color:var(--green);background:rgba(16,185,129,0.04);}
+.isr-stage-num{font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem;}
+.isr-stage-title{font-size:.85rem;font-weight:700;margin-bottom:.25rem;}
+.isr-stage-desc{font-size:.65rem;color:var(--text-secondary);line-height:1.4;}
+.isr-stage-icon{width:40px;height:40px;border-radius:10px;margin:0 auto .5rem;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;}
+.isr-arrow{width:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-muted);font-size:1.2rem;}
+.isr-arrow.active-arrow{color:var(--accent);}
+
+/* ISR detail panel */
+.isr-detail{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;}
+.isr-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.isr-target-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:1rem;}
+.isr-target-card h4{font-size:.8rem;font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem;}
+.isr-target-row{display:flex;justify-content:space-between;font-size:.7rem;padding:.25rem 0;border-bottom:1px solid var(--border);}
+.isr-target-row:last-child{border:none;}
+.isr-target-row .label{color:var(--text-muted);}
+.isr-target-row .value{font-weight:600;}
+
+/* ============ MODULE 4: MESH & DASHBOARD ============ */
+.mesh-container{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.mesh-body{display:grid;grid-template-columns:1.2fr 1fr;gap:0;}
+.mesh-topo{padding:1.25rem;border-right:1px solid var(--border);}
+.mesh-topo h4{font-size:.85rem;font-weight:700;margin-bottom:.75rem;color:var(--blue);}
+.mesh-topo svg{width:100%;display:block;}
+.mesh-analytics{padding:1.25rem;}
+.mesh-analytics h4{font-size:.85rem;font-weight:700;margin-bottom:.75rem;color:var(--teal);}
+.analytics-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.analytics-card{background:var(--bg-surface);border-radius:8px;padding:.75rem;text-align:center;}
+.analytics-card .a-val{font-size:1.3rem;font-weight:800;}
+.analytics-card .a-lbl{font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:.2rem;}
+.analytics-card .a-bar{height:4px;background:var(--bg-deep);border-radius:2px;margin-top:.4rem;overflow:hidden;}
+.analytics-card .a-bar-fill{height:100%;border-radius:2px;}
+
+/* DDS Topics */
+.dds-topics{margin-top:1rem;}
+.dds-topic{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;font-size:.7rem;border-bottom:1px solid var(--border);}
+.dds-topic:last-child{border:none;}
+.dds-dot{width:8px;height:8px;border-radius:50%;}
+.dds-name{font-weight:600;color:var(--text-primary);flex:1;}
+.dds-rate{color:var(--text-muted);font-size:.6rem;}
+.dds-status{font-size:.6rem;font-weight:700;}
+
+/* Footer */
+.footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);color:var(--text-muted);font-size:.75rem;}
+.footer-brand{font-size:1.2rem;font-weight:800;color:var(--accent);letter-spacing:3px;margin-bottom:.5rem;}
+
+@media(max-width:768px){
+  .hero-title{font-size:2.5rem;letter-spacing:4px;}
+  .hero-modules{grid-template-columns:1fr 1fr;}
+  .mission-body{grid-template-columns:1fr;}
+  .swarm-body{grid-template-columns:1fr;}
+  .swarm-sidebar{border-left:none;border-top:1px solid var(--border);}
+  .mesh-body{grid-template-columns:1fr;}
+  .isr-pipeline{flex-wrap:wrap;}
+  .isr-detail-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">VYUHA</div>
+  <div class="nav-links">
+    <a href="#mission">Mission Planning</a>
+    <a href="#swarm">Swarm Coordination</a>
+    <a href="#isr">ISR-to-Strike</a>
+    <a href="#mesh">Mesh & Dashboard</a>
+    <span class="nav-badge">DISC-21</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="hero-content">
+    <div class="hero-title">VYUHA</div>
+    <div class="hero-hindi">&#x0935;&#x094D;&#x092F;&#x0942;&#x0939;</div>
+    <div class="hero-tagline">AI-enabled multi-agent module that transforms a collection of drones into a coordinated fighting force. Commander speaks intent, the swarm executes. Mission autonomy -- not just platform autonomy -- for the Indian Army's UAS fleet.</div>
+    <div class="hero-badge">DISC 14 CHALLENGE | INDIAN ARMY | MULTI-AGENT UAS AUTONOMY</div>
+
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val">7</div><div class="hero-stat-lbl">Drone Swarm (1+6)</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">10x</div><div class="hero-stat-lbl">Area Coverage Rate</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">&lt;100ms</div><div class="hero-stat-lbl">Decision Latency</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">15 Mo</div><div class="hero-stat-lbl">Delivery Timeline</div></div>
+    </div>
+
+    <div class="hero-modules">
+      <a href="#mission" class="hero-mod">
+        <div class="hero-mod-icon mis">MIS</div>
+        <h4>Mission Planning</h4>
+        <p>Commander intent decomposition into swarm sub-tasks via HTN planner and AI allocation</p>
+      </a>
+      <a href="#swarm" class="hero-mod">
+        <div class="hero-mod-icon swm">SWM</div>
+        <h4>Swarm Coordination</h4>
+        <p>Reynolds flocking + RL formation control, Contract Net Protocol task negotiation</p>
+      </a>
+      <a href="#isr" class="hero-mod">
+        <div class="hero-mod-icon isr">ISR</div>
+        <h4>ISR-to-Strike</h4>
+        <p>Detection, classification, DRI analysis, handoff to strike asset, engagement recommendation</p>
+      </a>
+      <a href="#mesh" class="hero-mod">
+        <div class="hero-mod-icon msh">MSH</div>
+        <h4>Mesh & Dashboard</h4>
+        <p>Self-healing drone-to-drone mesh, DDS pub/sub, mission analytics and COP</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============ MODULE 1: MISSION PLANNING ============ -->
+<section class="section" id="mission">
+  <div class="section-tag" style="color:var(--accent);">Module 01</div>
+  <div class="section-title">Mission Planning & Task Decomposition</div>
+  <div class="section-desc">Commander enters intent in natural language. The Mission Command Agent decomposes it into executable sub-tasks, assigns drones by capability, and generates a coordinated execution plan.</div>
+
+  <div class="mission-container">
+    <div class="mission-header">
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <span class="badge badge-amber">MISSION COMMAND AGENT</span>
+        <span style="font-size:.7rem;color:var(--text-muted);">HTN Planner + Auction Protocol</span>
+      </div>
+      <span class="badge badge-green" id="mission-status">READY</span>
+    </div>
+    <div class="mission-body">
+      <div class="mission-input-panel">
+        <h4>Commander's Intent</h4>
+        <textarea class="mission-textarea" id="missionInput" placeholder="Enter mission objective... e.g., 'Search Grid 4523-7891, find and prioritize all armored targets, prepare engagement recommendations'"></textarea>
+        <div class="mission-presets">
+          <button class="mission-preset" onclick="loadPreset(0)">Area Search</button>
+          <button class="mission-preset" onclick="loadPreset(1)">Route Recon</button>
+          <button class="mission-preset" onclick="loadPreset(2)">Target Strike</button>
+          <button class="mission-preset" onclick="loadPreset(3)">Perimeter Watch</button>
+        </div>
+        <div style="margin-top:.75rem;">
+          <div class="helper-wrap">
+            <div class="helper-arrow">
+              <span>DECOMPOSE</span>
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12m0 0l-4-4m4 4l4-4" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <button class="btn btn-accent" onclick="decomposeMission()">Decompose Mission</button>
+          </div>
+        </div>
+      </div>
+      <div class="mission-output">
+        <h4>AI Task Decomposition</h4>
+        <div class="task-list" id="taskList">
+          <div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:.8rem;">Enter a mission objective and click Decompose to see AI task allocation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG Map showing task zones -->
+  <div class="mission-map">
+    <div class="mission-map-header">
+      <span>Tactical Map -- Task Zone Allocation</span>
+      <span class="badge badge-blue" id="mapStatus">AWAITING MISSION</span>
+    </div>
+    <svg id="missionMapSvg" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background terrain -->
+      <defs>
+        <pattern id="gridP" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0L0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width=".5"/>
+        </pattern>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="800" height="400" fill="#0D1420"/>
+      <rect width="800" height="400" fill="url(#gridP)"/>
+
+      <!-- Terrain features -->
+      <path d="M0 350 Q100 320 200 340 Q300 360 400 330 Q500 310 600 340 Q700 360 800 330 L800 400 L0 400Z" fill="#1A2030" opacity=".6"/>
+      <ellipse cx="600" cy="200" rx="60" ry="40" fill="#152030" stroke="rgba(59,130,246,0.15)" stroke-width="1"/>
+      <text x="600" y="205" text-anchor="middle" font-size="8" fill="rgba(59,130,246,0.4)" font-family="Inter,sans-serif">Lake</text>
+      <rect x="120" y="150" width="40" height="30" rx="3" fill="#1E2640" stroke="rgba(255,255,255,0.08)" stroke-width=".5"/>
+      <text x="140" y="168" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.2)" font-family="Inter,sans-serif">Village</text>
+
+      <!-- Grid label -->
+      <text x="20" y="25" font-size="10" fill="rgba(255,255,255,0.3)" font-family="Inter,sans-serif" font-weight="600">GRID 4523-7891</text>
+
+      <!-- Zone rectangles (hidden initially, shown on decompose) -->
+      <g id="mapZones" opacity="0">
+        <rect x="50" y="50" width="170" height="140" rx="4" fill="rgba(59,130,246,0.08)" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text x="135" y="70" text-anchor="middle" font-size="9" fill="#3B82F6" font-family="Inter,sans-serif" font-weight="600">ZONE ALPHA</text>
+        <rect x="230" y="50" width="170" height="140" rx="4" fill="rgba(59,130,246,0.08)" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text x="315" y="70" text-anchor="middle" font-size="9" fill="#3B82F6" font-family="Inter,sans-serif" font-weight="600">ZONE BRAVO</text>
+        <rect x="410" y="50" width="170" height="140" rx="4" fill="rgba(0,217,166,0.08)" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text x="495" y="70" text-anchor="middle" font-size="9" fill="#00D9A6" font-family="Inter,sans-serif" font-weight="600">ZONE CHARLIE</text>
+        <rect x="230" y="200" width="170" height="140" rx="4" fill="rgba(0,217,166,0.08)" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text x="315" y="220" text-anchor="middle" font-size="9" fill="#00D9A6" font-family="Inter,sans-serif" font-weight="600">ZONE DELTA</text>
+      </g>
+
+      <!-- Drone icons (hidden initially) -->
+      <g id="mapDrones" opacity="0">
+        <!-- Mothership -->
+        <circle cx="400" cy="370" r="8" fill="var(--accent)" filter="url(#glow)"/>
+        <circle cx="400" cy="370" r="12" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".4">
+          <animate attributeName="r" values="12;18;12" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".4;0;.4" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <text x="400" y="390" text-anchor="middle" font-size="8" fill="var(--accent)" font-family="Inter,sans-serif" font-weight="700">MOTHERSHIP</text>
+
+        <!-- Sub-drones -->
+        <g id="drone1"><circle cx="135" cy="120" r="5" fill="var(--blue)" filter="url(#glow)"/><text x="135" y="110" text-anchor="middle" font-size="7" fill="var(--blue)" font-family="Inter,sans-serif" font-weight="600">D1</text></g>
+        <g id="drone2"><circle cx="315" cy="120" r="5" fill="var(--blue)" filter="url(#glow)"/><text x="315" y="110" text-anchor="middle" font-size="7" fill="var(--blue)" font-family="Inter,sans-serif" font-weight="600">D2</text></g>
+        <g id="drone3"><circle cx="495" cy="120" r="5" fill="var(--teal)" filter="url(#glow)"/><text x="495" y="110" text-anchor="middle" font-size="7" fill="var(--teal)" font-family="Inter,sans-serif" font-weight="600">D3</text></g>
+        <g id="drone4"><circle cx="315" cy="270" r="5" fill="var(--teal)" filter="url(#glow)"/><text x="315" y="260" text-anchor="middle" font-size="7" fill="var(--teal)" font-family="Inter,sans-serif" font-weight="600">D4</text></g>
+        <g id="drone5"><circle cx="680" cy="200" r="5" fill="var(--amber)" filter="url(#glow)"/><text x="680" y="190" text-anchor="middle" font-size="7" fill="var(--amber)" font-family="Inter,sans-serif" font-weight="600">D5 RELAY</text></g>
+        <g id="drone6"><circle cx="500" cy="350" r="5" fill="var(--purple)" filter="url(#glow)"/><text x="500" y="340" text-anchor="middle" font-size="7" fill="var(--purple)" font-family="Inter,sans-serif" font-weight="600">D6 RESERVE</text></g>
+
+        <!-- Comm lines -->
+        <line x1="400" y1="370" x2="135" y2="120" stroke="rgba(212,98,43,0.2)" stroke-width=".8" stroke-dasharray="4 4"/>
+        <line x1="400" y1="370" x2="315" y2="120" stroke="rgba(212,98,43,0.2)" stroke-width=".8" stroke-dasharray="4 4"/>
+        <line x1="400" y1="370" x2="495" y2="120" stroke="rgba(212,98,43,0.2)" stroke-width=".8" stroke-dasharray="4 4"/>
+        <line x1="400" y1="370" x2="315" y2="270" stroke="rgba(212,98,43,0.2)" stroke-width=".8" stroke-dasharray="4 4"/>
+        <line x1="400" y1="370" x2="680" y2="200" stroke="rgba(212,98,43,0.2)" stroke-width=".8" stroke-dasharray="4 4"/>
+        <line x1="400" y1="370" x2="500" y2="350" stroke="rgba(212,98,43,0.2)" stroke-width=".8" stroke-dasharray="4 4"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============ MODULE 2: SWARM COORDINATION ============ -->
+<section class="section" id="swarm">
+  <div class="section-tag" style="color:var(--teal);">Module 02</div>
+  <div class="section-title">Swarm Coordination & Formation Control</div>
+  <div class="section-desc">Reynolds-based flocking with RL-trained formation policies. Deploy the swarm to execute coordinated search patterns with real-time Contract Net Protocol task negotiation.</div>
+
+  <div class="swarm-container">
+    <div class="swarm-header">
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <span class="badge badge-teal">SWARM CONTROLLER</span>
+        <span style="font-size:.7rem;color:var(--text-muted);">PPO-Trained Formation Policies</span>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <span class="badge badge-green" id="swarmStatus">FORMATION HOLD</span>
+      </div>
+    </div>
+    <div class="swarm-body">
+      <div class="swarm-map">
+        <svg id="swarmSvg" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="gridS" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0L0 0 0 32" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width=".5"/>
+            </pattern>
+            <filter id="glowS"><feGaussianBlur stdDeviation="2.5" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <radialGradient id="coverGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00D9A6" stop-opacity=".15"/><stop offset="100%" stop-color="#00D9A6" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="640" height="360" fill="#0A0F1F"/>
+          <rect width="640" height="360" fill="url(#gridS)"/>
+
+          <!-- Coverage grid (filled in during search) -->
+          <g id="coverageGrid"></g>
+
+          <!-- Search area boundary -->
+          <rect x="60" y="40" width="520" height="280" rx="4" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="8 4"/>
+          <text x="70" y="35" font-size="8" fill="rgba(255,255,255,0.3)" font-family="Inter,sans-serif">SEARCH AREA -- 4.2 km x 2.8 km</text>
+
+          <!-- Mothership center -->
+          <circle cx="320" cy="330" r="7" fill="var(--accent)" filter="url(#glowS)"/>
+          <text x="320" y="350" text-anchor="middle" font-size="7" fill="var(--accent)" font-family="Inter,sans-serif" font-weight="700">MOTHERSHIP</text>
+
+          <!-- 6 sub-drones in formation (clustered near mothership initially) -->
+          <g id="swarmDrones">
+            <g class="s-drone" data-id="0">
+              <circle class="s-drone-ring" cx="290" cy="300" r="10" fill="none" stroke="var(--blue)" stroke-width=".8" opacity=".3"/>
+              <circle class="s-drone-dot" cx="290" cy="300" r="4" fill="var(--blue)" filter="url(#glowS)"/>
+              <text class="s-drone-label" x="290" y="290" text-anchor="middle" font-size="7" fill="var(--blue)" font-family="Inter,sans-serif" font-weight="600">D1</text>
+            </g>
+            <g class="s-drone" data-id="1">
+              <circle class="s-drone-ring" cx="310" cy="295" r="10" fill="none" stroke="var(--blue)" stroke-width=".8" opacity=".3"/>
+              <circle class="s-drone-dot" cx="310" cy="295" r="4" fill="var(--blue)" filter="url(#glowS)"/>
+              <text class="s-drone-label" x="310" y="285" text-anchor="middle" font-size="7" fill="var(--blue)" font-family="Inter,sans-serif" font-weight="600">D2</text>
+            </g>
+            <g class="s-drone" data-id="2">
+              <circle class="s-drone-ring" cx="330" cy="295" r="10" fill="none" stroke="var(--teal)" stroke-width=".8" opacity=".3"/>
+              <circle class="s-drone-dot" cx="330" cy="295" r="4" fill="var(--teal)" filter="url(#glowS)"/>
+              <text class="s-drone-label" x="330" y="285" text-anchor="middle" font-size="7" fill="var(--teal)" font-family="Inter,sans-serif" font-weight="600">D3</text>
+            </g>
+            <g class="s-drone" data-id="3">
+              <circle class="s-drone-ring" cx="350" cy="300" r="10" fill="none" stroke="var(--teal)" stroke-width=".8" opacity=".3"/>
+              <circle class="s-drone-dot" cx="350" cy="300" r="4" fill="var(--teal)" filter="url(#glowS)"/>
+              <text class="s-drone-label" x="350" y="290" text-anchor="middle" font-size="7" fill="var(--teal)" font-family="Inter,sans-serif" font-weight="600">D4</text>
+            </g>
+            <g class="s-drone" data-id="4">
+              <circle class="s-drone-ring" cx="300" cy="310" r="10" fill="none" stroke="var(--amber)" stroke-width=".8" opacity=".3"/>
+              <circle class="s-drone-dot" cx="300" cy="310" r="4" fill="var(--amber)" filter="url(#glowS)"/>
+              <text class="s-drone-label" x="300" y="323" text-anchor="middle" font-size="7" fill="var(--amber)" font-family="Inter,sans-serif" font-weight="600">D5</text>
+            </g>
+            <g class="s-drone" data-id="5">
+              <circle class="s-drone-ring" cx="340" cy="310" r="10" fill="none" stroke="var(--purple)" stroke-width=".8" opacity=".3"/>
+              <circle class="s-drone-dot" cx="340" cy="310" r="4" fill="var(--purple)" filter="url(#glowS)"/>
+              <text class="s-drone-label" x="340" y="323" text-anchor="middle" font-size="7" fill="var(--purple)" font-family="Inter,sans-serif" font-weight="600">D6</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="swarm-sidebar">
+        <div class="swarm-sidebar-title">Contract Net Protocol</div>
+        <div class="cnp-log" id="cnpLog">
+          <div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:.7rem;">Deploy swarm to see CNP negotiation</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;gap:.5rem;">
+        <div class="helper-wrap">
+          <div class="helper-arrow">
+            <span>DEPLOY</span>
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12m0 0l-4-4m4 4l4-4" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <button class="btn btn-teal" id="deployBtn" onclick="deploySwarm()">Deploy Swarm</button>
+        </div>
+        <button class="btn btn-outline" onclick="resetSwarm()">Reset Formation</button>
+      </div>
+      <div style="font-size:.7rem;color:var(--text-muted);" id="coverageLabel">Coverage: 0%</div>
+    </div>
+    <div class="swarm-stats">
+      <div class="swarm-stat"><div class="val" style="color:var(--teal);" id="activeCount">6</div><div class="lbl">Active Drones</div></div>
+      <div class="swarm-stat"><div class="val" style="color:var(--blue);" id="tasksAssigned">0</div><div class="lbl">Tasks Assigned</div></div>
+      <div class="swarm-stat"><div class="val" style="color:var(--amber);" id="areaScanned">0.0</div><div class="lbl">km2 Scanned</div></div>
+      <div class="swarm-stat"><div class="val" style="color:var(--green);" id="collisions">0</div><div class="lbl">Collisions</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============ MODULE 3: ISR-TO-STRIKE PIPELINE ============ -->
+<section class="section" id="isr">
+  <div class="section-tag" style="color:var(--red);">Module 03</div>
+  <div class="section-title">ISR-to-Strike Pipeline</div>
+  <div class="section-desc">End-to-end sensor-to-shooter chain. A target detected by one drone is classified, analyzed for DRI, handed off to a strike-capable asset, and an engagement recommendation is generated.</div>
+
+  <!-- Pipeline stages -->
+  <div class="isr-pipeline" id="isrPipeline">
+    <div class="isr-stage" id="isr-detect">
+      <div class="isr-stage-num">Stage 1</div>
+      <div class="isr-stage-icon" style="background:rgba(59,130,246,0.12);color:var(--blue);">DET</div>
+      <div class="isr-stage-title">Detection</div>
+      <div class="isr-stage-desc">EO/IR sensor acquires anomaly in search zone</div>
+    </div>
+    <div class="isr-arrow">&#x2192;</div>
+    <div class="isr-stage" id="isr-classify">
+      <div class="isr-stage-num">Stage 2</div>
+      <div class="isr-stage-icon" style="background:rgba(0,217,166,0.12);color:var(--teal);">CLS</div>
+      <div class="isr-stage-title">Classification</div>
+      <div class="isr-stage-desc">AI model classifies target type and category</div>
+    </div>
+    <div class="isr-arrow">&#x2192;</div>
+    <div class="isr-stage" id="isr-dri">
+      <div class="isr-stage-num">Stage 3</div>
+      <div class="isr-stage-icon" style="background:rgba(245,158,11,0.12);color:var(--amber);">DRI</div>
+      <div class="isr-stage-title">DRI Analysis</div>
+      <div class="isr-stage-desc">Detection, Recognition, Identification with confidence</div>
+    </div>
+    <div class="isr-arrow">&#x2192;</div>
+    <div class="isr-stage" id="isr-handoff">
+      <div class="isr-stage-num">Stage 4</div>
+      <div class="isr-stage-icon" style="background:rgba(139,92,246,0.12);color:var(--purple);">H/O</div>
+      <div class="isr-stage-title">Handoff</div>
+      <div class="isr-stage-desc">Target data transferred to strike-capable asset</div>
+    </div>
+    <div class="isr-arrow">&#x2192;</div>
+    <div class="isr-stage" id="isr-engage">
+      <div class="isr-stage-num">Stage 5</div>
+      <div class="isr-stage-icon" style="background:rgba(239,68,68,0.12);color:var(--red);">ENG</div>
+      <div class="isr-stage-title">Engagement</div>
+      <div class="isr-stage-desc">Fire solution computed, recommendation generated</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1.5rem;">
+    <div class="helper-wrap">
+      <div class="helper-arrow">
+        <span>RUN PIPELINE</span>
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12m0 0l-4-4m4 4l4-4" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <button class="btn btn-red" id="isrBtn" onclick="runISRPipeline()">Simulate Target Acquisition</button>
+    </div>
+    <button class="btn btn-outline" style="margin-left:.5rem;" onclick="resetISR()">Reset</button>
+  </div>
+
+  <!-- Target detail cards -->
+  <div class="isr-detail" id="isrDetail" style="display:none;">
+    <div style="font-size:.85rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;">
+      <span class="badge badge-red">TARGET ACQUIRED</span>
+      <span style="font-size:.7rem;color:var(--text-muted);">Pipeline complete in <span id="pipelineTime">0</span>ms</span>
+    </div>
+    <div class="isr-detail-grid">
+      <div class="isr-target-card">
+        <h4><span class="badge badge-red" style="font-size:.6rem;">HIGH PRIORITY</span> Target Alpha</h4>
+        <div class="isr-target-row"><span class="label">Type</span><span class="value">T-72 Main Battle Tank</span></div>
+        <div class="isr-target-row"><span class="label">Classification</span><span class="value" style="color:var(--red);">Armored / MBT</span></div>
+        <div class="isr-target-row"><span class="label">DRI Level</span><span class="value" style="color:var(--green);">IDENTIFIED (94.2%)</span></div>
+        <div class="isr-target-row"><span class="label">Position</span><span class="value">34.0522N, 72.8347E</span></div>
+        <div class="isr-target-row"><span class="label">Posture</span><span class="value">Hull-down, stationary</span></div>
+        <div class="isr-target-row"><span class="label">Detected By</span><span class="value">D2 (EO/IR)</span></div>
+        <div class="isr-target-row"><span class="label">Strike Asset</span><span class="value" style="color:var(--accent);">D6 (30kg warhead)</span></div>
+        <div class="isr-target-row"><span class="label">Engagement</span><span class="value" style="color:var(--amber);">AWAITING COMMANDER APPROVAL</span></div>
+      </div>
+      <div class="isr-target-card">
+        <h4><span class="badge badge-amber" style="font-size:.6rem;">MEDIUM PRIORITY</span> Target Bravo</h4>
+        <div class="isr-target-row"><span class="label">Type</span><span class="value">BMP-2 Infantry Fighting Vehicle</span></div>
+        <div class="isr-target-row"><span class="label">Classification</span><span class="value" style="color:var(--amber);">Armored / IFV</span></div>
+        <div class="isr-target-row"><span class="label">DRI Level</span><span class="value" style="color:var(--green);">RECOGNIZED (87.6%)</span></div>
+        <div class="isr-target-row"><span class="label">Position</span><span class="value">34.0518N, 72.8392E</span></div>
+        <div class="isr-target-row"><span class="label">Posture</span><span class="value">Moving NE, 15 km/h</span></div>
+        <div class="isr-target-row"><span class="label">Detected By</span><span class="value">D3 (EO)</span></div>
+        <div class="isr-target-row"><span class="label">Strike Asset</span><span class="value" style="color:var(--text-muted);">Queued for D6 after Alpha</span></div>
+        <div class="isr-target-row"><span class="label">Engagement</span><span class="value" style="color:var(--text-muted);">PENDING</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============ MODULE 4: MESH COMMUNICATIONS & DASHBOARD ============ -->
+<section class="section" id="mesh">
+  <div class="section-tag" style="color:var(--blue);">Module 04</div>
+  <div class="section-title">Mesh Communications & Mission Dashboard</div>
+  <div class="section-desc">Self-healing drone-to-drone mesh network with DDS pub/sub. Real-time monitoring of signal strength, data throughput, and mission analytics across the swarm.</div>
+
+  <div class="mesh-container">
+    <div style="padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <span class="badge badge-blue">MESH NETWORK</span>
+        <span style="font-size:.7rem;color:var(--text-muted);">Cyclone DDS over MANET</span>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <div class="helper-wrap">
+          <div class="helper-arrow">
+            <span>TOGGLE LINK</span>
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12m0 0l-4-4m4 4l4-4" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <button class="btn btn-blue" onclick="simulateLinkDrop()">Simulate Link Drop</button>
+        </div>
+        <button class="btn btn-outline" onclick="resetMesh()">Restore All</button>
+      </div>
+    </div>
+    <div class="mesh-body">
+      <div class="mesh-topo">
+        <h4>Network Topology</h4>
+        <svg id="meshSvg" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glowM"><feGaussianBlur stdDeviation="2" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect width="480" height="320" fill="#0D1420" rx="4"/>
+
+          <!-- Mesh links -->
+          <g id="meshLinks">
+            <line class="mesh-link" data-from="ms" data-to="d1" x1="240" y1="260" x2="100" y2="80" stroke="rgba(59,130,246,0.4)" stroke-width="2"/>
+            <line class="mesh-link" data-from="ms" data-to="d2" x1="240" y1="260" x2="200" y2="60" stroke="rgba(59,130,246,0.4)" stroke-width="2"/>
+            <line class="mesh-link" data-from="ms" data-to="d3" x1="240" y1="260" x2="300" y2="60" stroke="rgba(0,217,166,0.4)" stroke-width="2"/>
+            <line class="mesh-link" data-from="ms" data-to="d4" x1="240" y1="260" x2="380" y2="80" stroke="rgba(0,217,166,0.4)" stroke-width="2"/>
+            <line class="mesh-link" data-from="ms" data-to="d5" x1="240" y1="260" x2="140" y2="180" stroke="rgba(245,158,11,0.4)" stroke-width="2"/>
+            <line class="mesh-link" data-from="ms" data-to="d6" x1="240" y1="260" x2="360" y2="180" stroke="rgba(139,92,246,0.4)" stroke-width="2"/>
+            <!-- Inter-drone links -->
+            <line class="mesh-link" data-from="d1" data-to="d2" x1="100" y1="80" x2="200" y2="60" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <line class="mesh-link" data-from="d2" data-to="d3" x1="200" y1="60" x2="300" y2="60" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <line class="mesh-link" data-from="d3" data-to="d4" x1="300" y1="60" x2="380" y2="80" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <line class="mesh-link" data-from="d1" data-to="d5" x1="100" y1="80" x2="140" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <line class="mesh-link" data-from="d4" data-to="d6" x1="380" y1="80" x2="360" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <line class="mesh-link" data-from="d5" data-to="d6" x1="140" y1="180" x2="360" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          </g>
+
+          <!-- Signal strength indicators -->
+          <g id="signalBars"></g>
+
+          <!-- Drone nodes -->
+          <g id="meshNodes">
+            <!-- Mothership -->
+            <circle cx="240" cy="260" r="14" fill="var(--accent)" opacity=".15"/>
+            <circle cx="240" cy="260" r="8" fill="var(--accent)" filter="url(#glowM)"/>
+            <text x="240" y="285" text-anchor="middle" font-size="8" fill="var(--accent)" font-family="Inter,sans-serif" font-weight="700">MOTHERSHIP</text>
+            <text x="240" y="296" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Mission Cmd Agent</text>
+
+            <!-- D1 -->
+            <circle cx="100" cy="80" r="10" fill="var(--blue)" opacity=".15"/>
+            <circle cx="100" cy="80" r="5" fill="var(--blue)" filter="url(#glowM)"/>
+            <text x="100" y="66" text-anchor="middle" font-size="8" fill="var(--blue)" font-family="Inter,sans-serif" font-weight="600">D1</text>
+            <text x="100" y="100" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Search Agent</text>
+
+            <!-- D2 -->
+            <circle cx="200" cy="60" r="10" fill="var(--blue)" opacity=".15"/>
+            <circle cx="200" cy="60" r="5" fill="var(--blue)" filter="url(#glowM)"/>
+            <text x="200" y="46" text-anchor="middle" font-size="8" fill="var(--blue)" font-family="Inter,sans-serif" font-weight="600">D2</text>
+            <text x="200" y="80" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Search Agent</text>
+
+            <!-- D3 -->
+            <circle cx="300" cy="60" r="10" fill="var(--teal)" opacity=".15"/>
+            <circle cx="300" cy="60" r="5" fill="var(--teal)" filter="url(#glowM)"/>
+            <text x="300" y="46" text-anchor="middle" font-size="8" fill="var(--teal)" font-family="Inter,sans-serif" font-weight="600">D3</text>
+            <text x="300" y="80" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Recon Agent</text>
+
+            <!-- D4 -->
+            <circle cx="380" cy="80" r="10" fill="var(--teal)" opacity=".15"/>
+            <circle cx="380" cy="80" r="5" fill="var(--teal)" filter="url(#glowM)"/>
+            <text x="380" y="66" text-anchor="middle" font-size="8" fill="var(--teal)" font-family="Inter,sans-serif" font-weight="600">D4</text>
+            <text x="380" y="100" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Recon Agent</text>
+
+            <!-- D5 -->
+            <circle cx="140" cy="180" r="10" fill="var(--amber)" opacity=".15"/>
+            <circle cx="140" cy="180" r="5" fill="var(--amber)" filter="url(#glowM)"/>
+            <text x="140" y="166" text-anchor="middle" font-size="8" fill="var(--amber)" font-family="Inter,sans-serif" font-weight="600">D5</text>
+            <text x="140" y="200" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Relay Agent</text>
+
+            <!-- D6 -->
+            <circle cx="360" cy="180" r="10" fill="var(--purple)" opacity=".15"/>
+            <circle cx="360" cy="180" r="5" fill="var(--purple)" filter="url(#glowM)"/>
+            <text x="360" y="166" text-anchor="middle" font-size="8" fill="var(--purple)" font-family="Inter,sans-serif" font-weight="600">D6</text>
+            <text x="360" y="200" text-anchor="middle" font-size="6" fill="var(--text-muted)" font-family="Inter,sans-serif">Reserve / BDA</text>
+          </g>
+        </svg>
+      </div>
+      <div class="mesh-analytics">
+        <h4>Mission Analytics</h4>
+        <div class="analytics-cards">
+          <div class="analytics-card"><div class="a-val" style="color:var(--teal);">96%</div><div class="a-lbl">Area Coverage</div><div class="a-bar"><div class="a-bar-fill" style="width:96%;background:var(--teal);"></div></div></div>
+          <div class="analytics-card"><div class="a-val" style="color:var(--blue);">142</div><div class="a-lbl">Messages / sec</div><div class="a-bar"><div class="a-bar-fill" style="width:71%;background:var(--blue);"></div></div></div>
+          <div class="analytics-card"><div class="a-val" style="color:var(--green);">7/7</div><div class="a-lbl">Nodes Online</div><div class="a-bar"><div class="a-bar-fill" style="width:100%;background:var(--green);"></div></div></div>
+          <div class="analytics-card"><div class="a-val" style="color:var(--amber);">68ms</div><div class="a-lbl">Avg Latency</div><div class="a-bar"><div class="a-bar-fill" style="width:32%;background:var(--amber);"></div></div></div>
+          <div class="analytics-card"><div class="a-val" style="color:var(--accent);">3</div><div class="a-lbl">Targets Found</div><div class="a-bar"><div class="a-bar-fill" style="width:30%;background:var(--accent);"></div></div></div>
+          <div class="analytics-card"><div class="a-val" style="color:var(--purple);">0</div><div class="a-lbl">Drones Lost</div><div class="a-bar"><div class="a-bar-fill" style="width:0%;background:var(--purple);"></div></div></div>
+        </div>
+
+        <div class="dds-topics">
+          <div style="font-size:.75rem;font-weight:700;margin-bottom:.5rem;color:var(--blue);">DDS Topics (Live)</div>
+          <div class="dds-topic"><div class="dds-dot" style="background:var(--green);"></div><div class="dds-name">/swarm/pose</div><div class="dds-rate">30 Hz</div><div class="dds-status" style="color:var(--green);">ACTIVE</div></div>
+          <div class="dds-topic"><div class="dds-dot" style="background:var(--green);"></div><div class="dds-name">/swarm/detections</div><div class="dds-rate">10 Hz</div><div class="dds-status" style="color:var(--green);">ACTIVE</div></div>
+          <div class="dds-topic"><div class="dds-dot" style="background:var(--green);"></div><div class="dds-name">/swarm/tasks</div><div class="dds-rate">On-demand</div><div class="dds-status" style="color:var(--green);">ACTIVE</div></div>
+          <div class="dds-topic"><div class="dds-dot" style="background:var(--green);"></div><div class="dds-name">/swarm/status</div><div class="dds-rate">5 Hz</div><div class="dds-status" style="color:var(--green);">ACTIVE</div></div>
+          <div class="dds-topic"><div class="dds-dot" style="background:var(--green);"></div><div class="dds-name">/swarm/formation</div><div class="dds-rate">10 Hz</div><div class="dds-status" style="color:var(--green);">ACTIVE</div></div>
+          <div class="dds-topic"><div class="dds-dot" style="background:var(--amber);"></div><div class="dds-name">/swarm/engagement</div><div class="dds-rate">On-demand</div><div class="dds-status" style="color:var(--amber);">STANDBY</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-brand">VYUHA</div>
+  <div>AI-Enabled Multi-Agent Module for UAS Functions -- DISC 14 Challenge, PS-21</div>
+  <div style="margin-top:.5rem;">Consortium: Panache Solutions (Hardware Lead) + AI Company (Software Lead)</div>
+  <div style="margin-top:.25rem;">Indian Army | Mission Autonomy | Swarm Coordination | Sensor-Shooter Architecture</div>
+</footer>
+
+<script>
+// ============ MODULE 1: MISSION PLANNING ============
+const presets = [
+  "Search Grid 4523-7891, find and prioritize all armored targets, prepare engagement recommendations",
+  "Conduct route reconnaissance along MSR TIGER from CP Alpha to CP Bravo, report obstacles and enemy activity",
+  "Priority target: enemy command post reported at Grid 4526-7893. Confirm location, classify assets, prepare strike coordination for 2x drones",
+  "Establish persistent surveillance perimeter around FOB EAGLE, 3km radius, 24-hour coverage with automated threat detection"
+];
+
+function loadPreset(i) {
+  document.getElementById('missionInput').value = presets[i];
+}
+
+const taskTemplates = {
+  0: [ // Area Search
+    {icon:'search', name:'Parallel Search -- Zone Alpha', assign:'D1 (EO/IR Sensor)', detail:'Sweep NW quadrant in line-abreast pattern. Alt 400m AGL, speed 40 km/h, 200m track spacing.'},
+    {icon:'search', name:'Parallel Search -- Zone Bravo', assign:'D2 (EO/IR Sensor)', detail:'Sweep NE quadrant. Maintain formation alignment with D1. Coverage overlap 15%.'},
+    {icon:'recon', name:'Convergent Search -- Zone Charlie', assign:'D3 (Multispectral)', detail:'Terrain-following recon of wooded area. Alt 300m AGL. Multispectral scan for concealed targets.'},
+    {icon:'recon', name:'Persistent Observation -- Zone Delta', assign:'D4 (EO)', detail:'Loiter over reported enemy activity area. Continuous DRI on all detected objects.'},
+    {icon:'relay', name:'Communication Relay', assign:'D5 (MANET Relay)', detail:'Position at alt 800m between search zone and mothership. Extend mesh range. Data relay priority.'},
+    {icon:'reserve', name:'Reserve / BDA', assign:'D6 (30kg Warhead)', detail:'Hold at rally point. Ready for battle damage assessment or strike tasking on commander approval.'},
+    {icon:'overwatch', name:'Overwatch & COP Generation', assign:'MOTHERSHIP', detail:'Maintain altitude 1000m. Aggregate all sensor feeds. Generate Common Operating Picture. Relay to GCS.'}
+  ],
+  1: [ // Route Recon
+    {icon:'recon', name:'Lead Scout -- MSR Segment 1', assign:'D1 (EO/IR)', detail:'Advance along MSR TIGER from CP Alpha. Scan 500m either side of route. Report obstacles, IEDs.'},
+    {icon:'recon', name:'Flank Coverage -- North', assign:'D2 (EO)', detail:'Parallel track 1km north of MSR. Scan for flanking positions, ambush sites, enemy OPs.'},
+    {icon:'recon', name:'Flank Coverage -- South', assign:'D3 (Multispectral)', detail:'Parallel track 1km south of MSR. Multispectral scan for concealed positions.'},
+    {icon:'search', name:'Advance Scout -- MSR Segment 2', assign:'D4 (EO/IR)', detail:'Leap-frog ahead to next segment once D1 completes. Continuous route coverage.'},
+    {icon:'relay', name:'Communication Relay Chain', assign:'D5 (MANET)', detail:'Position mid-route at altitude. Relay between lead elements and mothership.'},
+    {icon:'reserve', name:'Quick Reaction Reserve', assign:'D6 (Warhead)', detail:'Trail formation. Immediate response to confirmed threat on route.'},
+    {icon:'overwatch', name:'Route COP Generation', assign:'MOTHERSHIP', detail:'Compile route clearance status. Mark confirmed clear/uncleared segments on tactical map.'}
+  ],
+  2: [ // Target Strike
+    {icon:'recon', name:'Target Confirmation -- Primary', assign:'D1 (EO/IR)', detail:'Approach reported grid from NW. Multi-angle imagery for positive identification.'},
+    {icon:'recon', name:'Target Confirmation -- Secondary', assign:'D2 (EO)', detail:'Approach from SE. Cross-reference imagery with D1 for DRI confirmation.'},
+    {icon:'search', name:'Perimeter Scan', assign:'D3 (Multispectral)', detail:'Circle target at 2km. Identify air defenses, EW systems, secondary targets.'},
+    {icon:'search', name:'Escape Route Monitoring', assign:'D4 (EO)', detail:'Monitor likely withdrawal routes. Alert on vehicle movement away from target.'},
+    {icon:'relay', name:'Targeting Data Relay', assign:'D5 (MANET)', detail:'Priority data link for fire solution. Relay targeting coordinates to ACCCS.'},
+    {icon:'strike', name:'Strike Execution', assign:'D6 (30kg Warhead)', detail:'Approach from optimal angle. Coordinate with D1/D2 for terminal guidance.'},
+    {icon:'overwatch', name:'Strike Coordination', assign:'MOTHERSHIP', detail:'Deconflict airspace. Sequence strike. Assign BDA drone post-engagement.'}
+  ],
+  3: [ // Perimeter Watch
+    {icon:'search', name:'Sector 1 -- North Arc', assign:'D1 (EO/IR)', detail:'Continuous patrol of northern 60-degree arc. 3km radius from FOB center. Alt 500m.'},
+    {icon:'search', name:'Sector 2 -- East Arc', assign:'D2 (EO)', detail:'Eastern 60-degree arc patrol. Overlapping coverage with D1 and D3.'},
+    {icon:'recon', name:'Sector 3 -- South Arc', assign:'D3 (Multispectral)', detail:'Southern arc with multispectral for night operations. Automated threat classification.'},
+    {icon:'search', name:'Sector 4 -- West Arc', assign:'D4 (EO/IR)', detail:'Western arc patrol. Priority scan of approach routes and dead ground.'},
+    {icon:'relay', name:'Central Relay & Overwatch', assign:'D5 (MANET)', detail:'Central position above FOB. 360-degree relay coverage. Backup sensor.'},
+    {icon:'reserve', name:'Alert Response Drone', assign:'D6 (Warhead)', detail:'On-call for confirmed breach. 90-second response to any perimeter sector.'},
+    {icon:'overwatch', name:'Perimeter COP & Alerting', assign:'MOTHERSHIP', detail:'Fuse all sector feeds. Automated perimeter breach detection. Commander alerting.'}
+  ]
+};
+
+function decomposeMission() {
+  const input = document.getElementById('missionInput').value.trim();
+  if (!input) return;
+
+  document.getElementById('mission-status').textContent = 'DECOMPOSING...';
+  document.getElementById('mission-status').className = 'badge badge-amber';
+  document.getElementById('mapStatus').textContent = 'COMPUTING ZONES';
+  document.getElementById('mapStatus').className = 'badge badge-amber';
+
+  // Determine which template to use based on keywords
+  let templateIdx = 0;
+  const lower = input.toLowerCase();
+  if (lower.includes('route') || lower.includes('msr') || lower.includes('recon')) templateIdx = 1;
+  else if (lower.includes('strike') || lower.includes('command post') || lower.includes('target')) templateIdx = 2;
+  else if (lower.includes('perimeter') || lower.includes('surveillance') || lower.includes('fob')) templateIdx = 3;
+
+  const tasks = taskTemplates[templateIdx];
+  const taskList = document.getElementById('taskList');
+  taskList.innerHTML = '';
+
+  tasks.forEach((t, i) => {
+    setTimeout(() => {
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      card.style.animationDelay = (i * 0.1) + 's';
+      card.innerHTML = `
+        <div class="task-icon ${t.icon}">${t.icon === 'search' ? 'SCH' : t.icon === 'recon' ? 'RCN' : t.icon === 'relay' ? 'RLY' : t.icon === 'reserve' ? 'RSV' : t.icon === 'strike' ? 'STK' : 'OVW'}</div>
+        <div class="task-info">
+          <div class="task-name">${t.name}</div>
+          <div class="task-assign">${t.assign}</div>
+          <div class="task-detail">${t.detail}</div>
+        </div>
+      `;
+      taskList.appendChild(card);
+
+      if (i === tasks.length - 1) {
+        document.getElementById('mission-status').textContent = 'MISSION PLANNED';
+        document.getElementById('mission-status').className = 'badge badge-green';
+      }
+    }, 300 + i * 250);
+  });
+
+  // Show map zones and drones
+  setTimeout(() => {
+    document.getElementById('mapZones').style.opacity = '1';
+    document.getElementById('mapZones').style.transition = 'opacity 0.8s ease';
+  }, 500);
+  setTimeout(() => {
+    document.getElementById('mapDrones').style.opacity = '1';
+    document.getElementById('mapDrones').style.transition = 'opacity 0.8s ease';
+    document.getElementById('mapStatus').textContent = 'ZONES ASSIGNED';
+    document.getElementById('mapStatus').className = 'badge badge-green';
+  }, 1200);
+}
+
+// ============ MODULE 2: SWARM COORDINATION ============
+let swarmDeployed = false;
+let swarmInterval = null;
+let coveragePct = 0;
+
+const targetPositions = [
+  {x:120, y:100}, {x:280, y:80}, {x:420, y:100},
+  {x:200, y:180}, {x:500, y:140}, {x:350, y:220}
+];
+
+function deploySwarm() {
+  if (swarmDeployed) return;
+  swarmDeployed = true;
+  document.getElementById('deployBtn').style.opacity = '.5';
+  document.getElementById('swarmStatus').textContent = 'DEPLOYING';
+  document.getElementById('swarmStatus').className = 'badge badge-amber';
+
+  const drones = document.querySelectorAll('.s-drone');
+  const cnpLog = document.getElementById('cnpLog');
+  cnpLog.innerHTML = '';
+
+  // Move drones to search positions
+  drones.forEach((d, i) => {
+    const dot = d.querySelector('.s-drone-dot');
+    const ring = d.querySelector('.s-drone-ring');
+    const label = d.querySelector('.s-drone-label');
+    const tp = targetPositions[i];
+
+    // CNP negotiation entries
+    setTimeout(() => {
+      addCNPEntry('offer', `TASK OFFER: Search Zone ${['Alpha','Bravo','Charlie','Delta','East','West'][i]}`, `Mothership broadcasts task to all agents`);
+    }, i * 400);
+
+    setTimeout(() => {
+      addCNPEntry('bid', `BID: D${i+1} bids for Zone ${['Alpha','Bravo','Charlie','Delta','East','West'][i]}`, `Capability: ${['EO/IR','EO/IR','Multispectral','EO','MANET Relay','Warhead'][i]} | Battery: ${95 - i*3}% | Distance: ${(1.2 + i*0.3).toFixed(1)}km`);
+    }, i * 400 + 200);
+
+    setTimeout(() => {
+      addCNPEntry('assign', `ASSIGNED: D${i+1} -> Zone ${['Alpha','Bravo','Charlie','Delta','East','West'][i]}`, `Best bid accepted. ETA: ${12 + i*4}s`);
+    }, i * 400 + 350);
+
+    // Animate drone movement
+    setTimeout(() => {
+      dot.setAttribute('cx', tp.x);
+      dot.setAttribute('cy', tp.y);
+      ring.setAttribute('cx', tp.x);
+      ring.setAttribute('cy', tp.y);
+      label.setAttribute('x', tp.x);
+      label.setAttribute('y', tp.y - 14);
+      dot.style.transition = 'cx 1.5s ease, cy 1.5s ease';
+      ring.style.transition = 'cx 1.5s ease, cy 1.5s ease';
+      label.style.transition = 'x 1.5s ease, y 1.5s ease';
+    }, 800 + i * 300);
+  });
+
+  document.getElementById('tasksAssigned').textContent = '6';
+
+  // Start coverage fill
+  setTimeout(() => {
+    document.getElementById('swarmStatus').textContent = 'SEARCHING';
+    document.getElementById('swarmStatus').className = 'badge badge-green';
+    startCoverageFill();
+  }, 3500);
+}
+
+function startCoverageFill() {
+  const grid = document.getElementById('coverageGrid');
+  const cellW = 26, cellH = 20;
+  const cols = 20, rows = 14;
+  let cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      cells.push({r, c, filled: false});
+    }
+  }
+  // Shuffle
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+
+  let idx = 0;
+  swarmInterval = setInterval(() => {
+    if (idx >= cells.length) {
+      clearInterval(swarmInterval);
+      return;
+    }
+    const cell = cells[idx];
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', 60 + cell.c * cellW);
+    rect.setAttribute('y', 40 + cell.r * cellH);
+    rect.setAttribute('width', cellW - 1);
+    rect.setAttribute('height', cellH - 1);
+    rect.setAttribute('fill', 'rgba(0,217,166,0.08)');
+    rect.setAttribute('rx', '2');
+    rect.style.opacity = '0';
+    grid.appendChild(rect);
+    setTimeout(() => { rect.style.transition = 'opacity .4s'; rect.style.opacity = '1'; }, 10);
+
+    idx++;
+    coveragePct = Math.round((idx / cells.length) * 100);
+    document.getElementById('coverageLabel').textContent = `Coverage: ${coveragePct}%`;
+    document.getElementById('areaScanned').textContent = (coveragePct * 0.117).toFixed(1);
+  }, 80);
+}
+
+function addCNPEntry(type, title, detail) {
+  const log = document.getElementById('cnpLog');
+  const entry = document.createElement('div');
+  entry.className = `cnp-entry ${type}`;
+  entry.innerHTML = `<div class="cnp-type" style="color:${type === 'offer' ? 'var(--amber)' : type === 'bid' ? 'var(--blue)' : 'var(--green)'};">${type === 'offer' ? 'OFFER' : type === 'bid' ? 'BID' : 'ASSIGN'}</div><div class="cnp-detail">${title}<br>${detail}</div>`;
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+}
+
+function resetSwarm() {
+  swarmDeployed = false;
+  if (swarmInterval) clearInterval(swarmInterval);
+  coveragePct = 0;
+  document.getElementById('coverageLabel').textContent = 'Coverage: 0%';
+  document.getElementById('areaScanned').textContent = '0.0';
+  document.getElementById('tasksAssigned').textContent = '0';
+  document.getElementById('deployBtn').style.opacity = '1';
+  document.getElementById('swarmStatus').textContent = 'FORMATION HOLD';
+  document.getElementById('swarmStatus').className = 'badge badge-green';
+  document.getElementById('coverageGrid').innerHTML = '';
+  document.getElementById('cnpLog').innerHTML = '<div style="text-align:center;padding:1rem;color:var(--text-muted);font-size:.7rem;">Deploy swarm to see CNP negotiation</div>';
+
+  // Reset drone positions
+  const initPos = [{x:290,y:300},{x:310,y:295},{x:330,y:295},{x:350,y:300},{x:300,y:310},{x:340,y:310}];
+  document.querySelectorAll('.s-drone').forEach((d, i) => {
+    const dot = d.querySelector('.s-drone-dot');
+    const ring = d.querySelector('.s-drone-ring');
+    const label = d.querySelector('.s-drone-label');
+    dot.setAttribute('cx', initPos[i].x);
+    dot.setAttribute('cy', initPos[i].y);
+    ring.setAttribute('cx', initPos[i].x);
+    ring.setAttribute('cy', initPos[i].y);
+    label.setAttribute('x', initPos[i].x);
+    label.setAttribute('y', initPos[i].y - 10);
+  });
+}
+
+// ============ MODULE 3: ISR-TO-STRIKE ============
+let isrRunning = false;
+function runISRPipeline() {
+  if (isrRunning) return;
+  isrRunning = true;
+  document.getElementById('isrBtn').style.opacity = '.5';
+
+  const stages = ['isr-detect','isr-classify','isr-dri','isr-handoff','isr-engage'];
+  const arrows = document.querySelectorAll('.isr-arrow');
+  const start = Date.now();
+
+  stages.forEach((id, i) => {
+    setTimeout(() => {
+      if (i > 0) {
+        document.getElementById(stages[i-1]).classList.remove('active');
+        document.getElementById(stages[i-1]).classList.add('complete');
+        if (arrows[i-1]) arrows[i-1].classList.add('active-arrow');
+      }
+      document.getElementById(id).classList.add('active');
+
+      if (i === stages.length - 1) {
+        setTimeout(() => {
+          document.getElementById(id).classList.remove('active');
+          document.getElementById(id).classList.add('complete');
+          document.getElementById('pipelineTime').textContent = Date.now() - start;
+          document.getElementById('isrDetail').style.display = 'block';
+          document.getElementById('isrDetail').style.animation = 'taskSlide .5s ease forwards';
+        }, 800);
+      }
+    }, i * 900);
+  });
+}
+
+function resetISR() {
+  isrRunning = false;
+  document.getElementById('isrBtn').style.opacity = '1';
+  document.getElementById('isrDetail').style.display = 'none';
+  document.querySelectorAll('.isr-stage').forEach(s => {
+    s.classList.remove('active','complete');
+  });
+  document.querySelectorAll('.isr-arrow').forEach(a => {
+    a.classList.remove('active-arrow');
+  });
+}
+
+// ============ MODULE 4: MESH LINK DROP ============
+let droppedLinks = [];
+function simulateLinkDrop() {
+  const links = document.querySelectorAll('.mesh-link');
+  const mainLinks = Array.from(links).filter(l => l.getAttribute('data-from') === 'ms');
+  const available = mainLinks.filter(l => !droppedLinks.includes(l));
+  if (available.length === 0) return;
+
+  const link = available[Math.floor(Math.random() * available.length)];
+  droppedLinks.push(link);
+  link.setAttribute('stroke', 'rgba(239,68,68,0.6)');
+  link.setAttribute('stroke-dasharray', '6 4');
+  link.setAttribute('stroke-width', '2');
+
+  const to = link.getAttribute('data-to');
+  // Find inter-drone links that include the dropped drone and make them the backup route
+  const interLinks = Array.from(links).filter(l =>
+    (l.getAttribute('data-from') === to || l.getAttribute('data-to') === to) &&
+    l.getAttribute('data-from') !== 'ms' && l.getAttribute('data-to') !== 'ms'
+  );
+  interLinks.forEach(il => {
+    il.setAttribute('stroke', 'rgba(0,217,166,0.6)');
+    il.setAttribute('stroke-width', '2');
+  });
+}
+
+function resetMesh() {
+  droppedLinks = [];
+  const links = document.querySelectorAll('.mesh-link');
+  links.forEach(l => {
+    const from = l.getAttribute('data-from');
+    const to = l.getAttribute('data-to');
+    if (from === 'ms') {
+      const colors = {d1:'rgba(59,130,246,0.4)',d2:'rgba(59,130,246,0.4)',d3:'rgba(0,217,166,0.4)',d4:'rgba(0,217,166,0.4)',d5:'rgba(245,158,11,0.4)',d6:'rgba(139,92,246,0.4)'};
+      l.setAttribute('stroke', colors[to] || 'rgba(59,130,246,0.4)');
+      l.setAttribute('stroke-width', '2');
+      l.removeAttribute('stroke-dasharray');
+    } else {
+      l.setAttribute('stroke', 'rgba(255,255,255,0.08)');
+      l.setAttribute('stroke-width', '1');
+      l.removeAttribute('stroke-dasharray');
+    }
+  });
+}
+</script>
+
+</body>
+</html>
